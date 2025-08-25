@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Sustainability Dashboard — Textile Co.</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">♻️</div>
+      <div>
+        <h1>Sustainability Dashboard</h1>
+        <p class="subtitle">Textile Manufacturing — Head of Sustainability</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="refreshBtn" title="Refresh metrics">⟳ Refresh</button>
+      <button id="exportBtn" title="Export report to PDF">⬇ PDF</button>
+      <button id="csvBtn" title="Export filtered data to CSV">⬇ CSV</button>
+      <div class="bell" id="bellBtn" title="Alerts & Notifications">🔔<span id="alertDot" class="dot hidden"></span></div>
+    </div>
+  </header>
+
+  <section class="filters">
+    <div class="filter">
+      <label>Date</label>
+      <select id="dateRange">
+        <option value="today">Today</option>
+        <option value="7d">Last 7 days</option>
+        <option value="30d">Last 30 days</option>
+        <option value="ytd">Year to Date</option>
+        <option value="all" selected>All</option>
+      </select>
+    </div>
+    <div class="filter">
+      <label>Unit</label>
+      <select id="unitSelect"><option value="all" selected>All Units</option></select>
+    </div>
+    <div class="filter">
+      <label>Department</label>
+      <select id="deptSelect"><option value="all" selected>All Departments</option></select>
+    </div>
+    <div class="filter">
+      <label>Machine</label>
+      <select id="machineSelect"><option value="all" selected>All Machines</option></select>
+    </div>
+    <div class="filter">
+      <label>Shift</label>
+      <select id="shiftSelect"><option value="all" selected>All Shifts</option></select>
+    </div>
+  </section>
+
+  <main class="content">
+    <section class="tiles">
+      <div class="tile" data-view="overall">
+        <header>Overall Performance</header>
+        <canvas id="overallChart" height="110"></canvas>
+        <footer id="overallFooter">—</footer>
+      </div>
+      <div class="tile" data-view="energy">
+        <header>Energy (kWh)</header>
+        <canvas id="energyChart" height="110"></canvas>
+        <footer id="energyFooter">—</footer>
+      </div>
+      <div class="tile" data-view="water">
+        <header>Water (kL)</header>
+        <canvas id="waterChart" height="110"></canvas>
+        <footer id="waterFooter">—</footer>
+      </div>
+      <div class="tile" data-view="waste">
+        <header>Waste (kg)</header>
+        <canvas id="wasteChart" height="110"></canvas>
+        <footer id="wasteFooter">—</footer>
+      </div>
+      <div class="tile" data-view="emissions">
+        <header>Emissions (kgCO₂)</header>
+        <canvas id="emissionsChart" height="110"></canvas>
+        <footer id="emissionsFooter">—</footer>
+      </div>
+    </section>
+
+    <section class="insights">
+      <aside class="insight-nav">
+        <button class="nav-btn active" data-target="overallView">Overall</button>
+        <button class="nav-btn" data-target="energyView">Energy</button>
+        <button class="nav-btn" data-target="waterView">Water</button>
+        <button class="nav-btn" data-target="wasteView">Waste</button>
+        <button class="nav-btn" data-target="emissionsView">Emissions</button>
+        <hr/>
+        <div class="goals">
+          <h3>Goals Tracker</h3>
+          <div id="goalsContainer"></div>
+        </div>
+      </aside>
+
+      <section class="insight-pages">
+        <div id="overallView" class="insight-page active">
+          <h2>Overall Insights</h2>
+          <div class="panel">
+            <h3>Trend</h3>
+            <canvas id="overallTrend"></canvas>
+          </div>
+          <div class="panel grid-2">
+            <div>
+              <h3>Hotspots by Department</h3>
+              <canvas id="overallHotspots"></canvas>
+            </div>
+            <div>
+              <h3>Heatmap (Units × Shifts)</h3>
+              <div id="overallHeatmap" class="heatmap"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Change Analysis (This period vs Prev.)</h3>
+            <canvas id="overallCompare"></canvas>
+          </div>
+        </div>
+
+        <div id="energyView" class="insight-page">
+          <h2>Energy Insights</h2>
+          <div class="panel"><canvas id="energyTrend"></canvas></div>
+          <div class="panel"><canvas id="energyHotspots"></canvas></div>
+        </div>
+
+        <div id="waterView" class="insight-page">
+          <h2>Water Insights</h2>
+          <div class="panel"><canvas id="waterTrend"></canvas></div>
+          <div class="panel"><canvas id="waterHotspots"></canvas></div>
+        </div>
+
+        <div id="wasteView" class="insight-page">
+          <h2>Waste Insights</h2>
+          <div class="panel"><canvas id="wasteTrend"></canvas></div>
+          <div class="panel"><canvas id="wasteHotspots"></canvas></div>
+        </div>
+
+        <div id="emissionsView" class="insight-page">
+          <h2>Emissions Insights</h2>
+          <div class="panel"><canvas id="emissionsTrend"></canvas></div>
+          <div class="panel"><canvas id="emissionsHotspots"></canvas></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <aside id="alertsPanel" class="alerts hidden">
+    <header>
+      <h3>Alerts & Notifications</h3>
+      <button id="closeAlerts">✕</button>
+    </header>
+    <div id="alertsList" class="alerts-list"></div>
+  </aside>
+
+  <footer class="footer">
+    <div>© <span id="year"></span> Textile Co. — Sustainability</div>
+    <div class="note">Data is mock for demo. Filters persist automatically.</div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
